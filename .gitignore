@@ -1,0 +1,6 @@
+node_modules/
+data/cache/
+data/community/
+*.tmp
+.env*
+.vercel/

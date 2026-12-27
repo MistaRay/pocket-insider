@@ -1,0 +1,28 @@
+name: Update results
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update.js
+      - name: Publish new results
+        run: |
+          if [ -z "$(git status --porcelain data/index.json data/sets.json data/cards.json.gz)" ]; then echo "Nothing new"; exit 0; fi
+          # Vercel's free plan only deploys commits by the project's owner, so reuse the owner's name.
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add data
+          git commit -m "Update results"
+          git pull --rebase
+          git push

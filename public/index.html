@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Insider</title>
+<meta name="description" content="Tier lists, odd decks and community brews for Pokémon TCG Pocket.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><button id="coin" aria-label="Flip the coin"><img src="/icon.svg" alt="" width="40" height="40"></button><div><h1>Pocket Insider</h1><p id="flips" role="status">What wins, what’s weird and what people brew in Pokémon TCG Pocket.</p></div></div>
+    <div id="sync" role="status"></div>
+  </div>
+  <nav aria-label="Sections"><a href="#meta">Meta</a><a href="#off-meta">Off-meta</a><a href="#community">Community</a></nav>
+  <form id="filters">
+    <label>Set <select id="set"></select></label>
+    <label>Period <select id="days"><option value="0">Whole set</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label>
+    <label>Event size <select id="min"><option value="0">All events</option><option value="32">32+ players</option><option value="64">64+ players</option><option value="128">128+ players</option></select></label>
+    <label class="meta-only">Deck needs <select id="games"><option value="20">20+ matches</option><option value="50" selected>50+ matches</option><option value="100">100+ matches</option><option value="250">250+ matches</option></select></label>
+    <label class="check meta-only"><input type="checkbox" id="combine"> Combine variants</label>
+  </form>
+</header>
+<main id="main">
+  <p id="summary"></p>
+  <div id="page-meta">
+    <section>
+      <h2>Tier list</h2>
+      <p class="note">Ranked by <b>proven win rate</b>: the win rate we can be 90% sure a deck beats against this field. It accounts for who each deck played and how many matches it has.</p>
+      <div id="tiers"></div>
+    </section>
+    <section>
+      <h2>Popularity and strength</h2>
+      <p class="note">Higher is stronger, further right is more played. Top left holds strong decks few people bring. Select a dot for details.</p>
+      <div id="scatter"></div>
+    </section>
+    <section>
+      <h2>Matchups between the most played decks</h2>
+      <p class="note">Win rate of the deck on the left against the deck on top. Faded cells have under 20 matches.</p>
+      <div class="scroll" id="matrix"></div>
+      <div class="legend"><span>Loses</span><i></i><span>Wins</span></div>
+    </section>
+    <section>
+      <h2>All decks</h2>
+      <p class="note">The dot is the field-adjusted win rate and the line is its likely range. Select a column heading to sort.</p>
+      <div class="scroll" id="table"></div>
+    </section>
+  </div>
+  <div id="page-off-meta" hidden>
+    <div class="intro">
+      <div><h2>Decks for the fun of it</h2>
+      <p class="note">Decks people really brought to tournaments, built around Pokémon and trainers hardly anyone else plays. Winning isn't the point. <span id="off-count"></span></p></div>
+      <label>Sort by <select id="off-sort"><option value="odd">Most unusual</option><option value="wins">Best results</option><option value="played">Most played</option></select></label>
+    </div>
+    <div id="off-list" class="cards"></div>
+  </div>
+  <div id="page-community" hidden>
+    <div class="intro">
+      <div><h2>Community decks</h2><p class="note">Decks shared by visitors.</p></div>
+      <a class="primary" href="#build">Build a deck</a>
+    </div>
+    <div id="posts" class="cards"></div>
+  </div>
+  <div id="page-build" hidden>
+    <div class="builder">
+      <section>
+        <h2>Pick your cards</h2>
+        <div class="finder">
+          <label class="grow">Search <input id="find" type="search" placeholder="Card name" autocomplete="off"></label>
+          <label>Kind <select id="kind"><option value="">All cards</option><option value="P">Pokémon</option><option value="0">Basic Pokémon</option><option value="U">Supporters</option><option value="I">Items</option><option value="T">Tools</option><option value="A">Stadiums</option></select></label>
+          <label>Type <select id="type"><option value="">Any type</option></select></label>
+        </div>
+        <div id="results"></div>
+      </section>
+      <form id="share">
+        <div class="tray-box">
+        <div class="tray-head"><h2>Your deck</h2><span id="deck-count"></span><button type="button" id="clear">Clear</button></div>
+        <p class="note">Select a card here to remove it.</p>
+        <div id="tray"></div>
+        </div>
+        <div class="details">
+        <div class="field">Energy<div id="energies"></div></div>
+        <label class="field">Title <input id="my-title" maxlength="60" autocomplete="off"></label>
+        <label class="field">Message (optional) <textarea id="my-message" maxlength="1000" rows="4"></textarea></label>
+        <label class="field">Your name (optional) <input id="my-author" maxlength="24" autocomplete="nickname"></label>
+        <p id="share-status" role="status"></p>
+        <button id="send" class="primary">Share deck</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <p id="empty" hidden></p>
+</main>
+<footer>A fan site. Results and card images from <a href="https://play.limitlesstcg.com/tournaments/completed?game=POCKET" target="_blank" rel="noopener">Limitless</a>. Not affiliated with Limitless, Nintendo or The Pokémon Company.</footer>
+<dialog id="deck" aria-labelledby="deck-title"></dialog>
+<div id="tip" hidden></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

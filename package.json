@@ -1,0 +1,13 @@
+{
+  "name": "pocket-insider",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pokémon TCG Pocket meta tracker, off-meta finder and community deck site",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node --max-old-space-size=64 --max-semi-space-size=1 server.js",
+    "update": "node scripts/update.js",
+    "test": "node --test test/"
+  }
+}
