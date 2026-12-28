@@ -51,8 +51,8 @@ function matchups(d) {
     h('span', { class: 'muted' }, 'Best to worst'), h('span'), h('span', { class: 'num muted' }, 'Win'), h('span', { class: 'num muted' }, 'Played'),
     rows.map(({ o, r, n, p }) => {
       const w = Math.min(50, Math.abs(p - 0.5) * 100);
-      return [h('span', {}, o.name),
-        h('span', { class: 'track mid', ...tipped(pct(p), `against ${o.name}\n${r[0]} wins, ${r[1]} losses, ${r[2]} ties`) }, h('i', { style: `width:${w}%;${p >= 0.5 ? 'left:50%;background:var(--win);border-radius:0 4px 4px 0' : 'right:50%;background:var(--lose);border-radius:4px 0 0 4px'}` })),
+      return [h('span', { class: 'opp' }, icons(o), h('span', {}, o.name)),
+        h('span', { class: 'track mid', ...tipped(pct(p), `against ${o.name}\n${r[0]} wins, ${r[1]} losses, ${r[2]} ties`) }, h('i', { style: `width:${w}%;${p >= 0.5 ? 'left:50%;background:var(--win);' : 'right:50%;background:var(--lose);'}` })),
         h('span', { class: 'num' }, pct(p, 0)), h('span', { class: 'num muted' }, num(n))];
     })));
 }

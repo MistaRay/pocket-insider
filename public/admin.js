@@ -1,5 +1,6 @@
 // The /admin page. Every action is checked again on the server; hiding things here is only for looks.
 import { $, h, num } from './dom.js';
+import { saved } from './community.js';
 
 const shown = new Map(), picked = new Set();
 let paused = false, total = 0;
@@ -22,6 +23,7 @@ const run = (button, work) => async (e) => {
 };
 
 function signedOut() {
+  saved.set('admin-until', 0);
   shown.clear(); picked.clear();
   $('decks').replaceChildren();
   $('panel').hidden = $('sign-out').hidden = true;
@@ -77,7 +79,8 @@ async function remove(ids) {
 }
 
 $('sign-in').addEventListener('submit', run($('sign-in').querySelector('button'), async () => {
-  await call('sign-in', { password: $('password').value });
+  const { until } = await call('sign-in', { password: $('password').value });
+  saved.set('admin-until', until); // shows Delete buttons on the community page too
   $('password').value = '';
   say('');
   await load();

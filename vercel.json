@@ -13,7 +13,7 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' https://r2.limitlesstcg.net https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' https://r2.limitlesstcg.net https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "no-referrer" }
       ]

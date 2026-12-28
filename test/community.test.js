@@ -31,20 +31,19 @@ test('deck rules: 20 cards, 2 copies per name across prints, a Basic', () => {
   assert.match(checkDeck([c(1, 'Mew', '0'), ...fill])[0], /Add 1 more card/);
 });
 
-test('sharing keeps the owner key secret and only the owner can delete', async (t) => {
+test('sharing cleans up what visitors type, and only valid ids can be erased', async (t) => {
   const c = make(t);
   const a = await c.create({ title: ' <b>Hi</b>\u202e ', message: 'one\n\n\n\ntwo', cards: legal, energy: 'PPX' }, 'ip');
   const b = await c.create({ title: 'Second', cards: legal }, 'ip');
   const { posts, total } = await c.list();
   assert.equal(total, 2);
   const first = posts.find((p) => p.id === a.id);
-  assert.deepEqual([first.title, first.message, first.energy, first.key], ['<b>Hi</b>', 'one\n\ntwo', 'P', undefined]);
+  assert.deepEqual([first.title, first.message, first.energy], ['<b>Hi</b>', 'one\n\ntwo', 'P']);
+  assert.deepEqual(Object.keys(a), ['id'], 'visitors get nothing they could delete with');
   assert.equal(first.cards[0][2], 'Mew');
-  assert.equal(await c.remove(a.id, b.key), false);
-  assert.equal(await c.remove(a.id, undefined), false);
-  assert.equal(await c.remove('../../index', b.key), false);
-  assert.equal(await c.remove(a.id, a.key), true);
-  assert.equal(await c.remove(b.id, b.key), true);
+  await assert.rejects(c.erase(['../../index']), /Pick up to/);
+  await assert.rejects(c.erase([]), /Pick up to/);
+  await c.erase([a.id, b.id]);
   assert.equal((await c.list()).total, 0);
 });
 
@@ -122,8 +121,7 @@ test('community decks work the same in Redis', async (t) => {
   assert.deepEqual([one.total, one.posts.length, one.more, two.posts.length, two.more], [15, 12, true, 3, false]);
   assert.equal(one.posts[0].title, '2-4');
   assert.equal(one.posts[0].key, undefined);
-  assert.equal(await c.remove(made[0].id, made[1].key), false);
-  assert.equal(await c.remove(made[0].id, made[0].key), true);
+  await c.erase([made[0].id]);
   assert.equal((await c.list()).total, 14);
   assert.ok(![...kv.keys()].some((k) => k.includes('1.1.1.')), 'addresses are not stored');
 });
@@ -170,7 +168,7 @@ for (const kind of ['files', 'Redis']) test(`admin with ${kind}: sign-in, deleti
     assert.equal((await call('/api/admin/pause', { paused: true }, { cookie })).status, 401);
   }
   assert.equal((await community.list()).total, 3);
-  assert.equal((await fetch(base + '/api/community/' + ids[0], { method: 'DELETE', headers: { origin: base, 'x-delete-key': 'secret-word' } })).status, 403, 'the password is no delete key');
+  assert.equal((await fetch(base + '/api/community/' + ids[0], { method: 'DELETE', headers: { origin: base, 'x-delete-key': 'secret-word' } })).status, 404, 'visitors cannot delete');
 
   assert.equal((await call('/api/admin/sign-in', { password: 'nope' })).status, 401);
   assert.equal((await call('/api/admin/sign-in', { password: 'secret-word' }, { origin: 'https://evil.example' })).status, 403);

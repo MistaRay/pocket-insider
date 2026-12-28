@@ -105,8 +105,7 @@ async function share(e) {
   status();
   say('Sharing…');
   try {
-    const post = await getJson('/api/community', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...fields(), energy, cards: [...deck.values()].map((c) => [c[0], c[1], c[5]]) }) });
-    saved.set('deck-keys', { ...saved.get('deck-keys', {}), [post.id]: post.key });
+    await getJson('/api/community', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...fields(), energy, cards: [...deck.values()].map((c) => [c[0], c[1], c[5]]) }) });
     saved.set('draft', { author: fields().author });
     sending = false;
     location.hash = 'community';

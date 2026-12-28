@@ -22,8 +22,9 @@ function build(ns, tag, props, kids) {
 export const h = (tag, props, ...kids) => build(false, tag, props, kids);
 export const s = (tag, props, ...kids) => build(true, tag, props, kids);
 
+export const iconUrl = (name) => `https://r2.limitlesstcg.net/pokemon/gen9/${encodeURIComponent(name)}.png`;
 export const icons = (d) => h('span', { class: 'icons' }, d.icons.slice(0, 2).map((i) => h('img', {
-  src: `https://r2.limitlesstcg.net/pokemon/gen9/${encodeURIComponent(i)}.png`, alt: '', loading: 'lazy', width: 32, height: 32,
+  src: iconUrl(i), alt: '', loading: 'lazy', width: 32, height: 32,
   onerror: (e) => e.target.remove(),
 })));
 

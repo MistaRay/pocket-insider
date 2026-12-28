@@ -6,12 +6,14 @@
 <title>Pocket Insider</title>
 <meta name="description" content="Tier lists, odd decks and community brews for Pokémon TCG Pocket.">
 <link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><button id="coin" aria-label="Flip the coin"><img src="/icon.svg" alt="" width="40" height="40"></button><div><h1>Pocket Insider</h1><p id="flips" role="status">What wins, what’s weird and what people brew in Pokémon TCG Pocket.</p></div></div>
+    <div class="brand"><button id="coin" aria-label="Flip the coin"><img src="/icon.svg" alt="" width="56" height="56"></button><div><h1>Pocket Insider</h1><p id="flips" role="status">What wins, what’s weird and what people brew in Pokémon TCG Pocket.</p></div></div>
     <div id="sync" role="status"></div>
   </div>
   <nav aria-label="Sections"><a href="#meta">Meta</a><a href="#off-meta">Off-meta</a><a href="#community">Community</a></nav>
@@ -26,31 +28,32 @@
 <main id="main">
   <p id="summary"></p>
   <div id="page-meta">
+    <div id="front"></div>
     <section>
-      <h2>Tier list</h2>
+      <h2>The standings</h2>
       <p class="note">Ranked by <b>proven win rate</b>: the win rate we can be 90% sure a deck beats against this field. It accounts for who each deck played and how many matches it has.</p>
       <div id="tiers"></div>
     </section>
     <section>
-      <h2>Popularity and strength</h2>
-      <p class="note">Higher is stronger, further right is more played. Top left holds strong decks few people bring. Select a dot for details.</p>
+      <h2>Popular, or any good?</h2>
+      <p class="note">Higher is stronger, further right is more played. Top left holds strong decks few people bring. S tier decks are ringed in red. Select a deck for details.</p>
       <div id="scatter"></div>
     </section>
     <section>
-      <h2>Matchups between the most played decks</h2>
-      <p class="note">Win rate of the deck on the left against the deck on top. Faded cells have under 20 matches.</p>
+      <h2>Who beats whom</h2>
+      <p class="note">The 12 most played decks. Numbers are the win rate of the deck on the left against the deck on top. Faded cells have under 20 matches.</p>
       <div class="scroll" id="matrix"></div>
       <div class="legend"><span>Loses</span><i></i><span>Wins</span></div>
     </section>
     <section>
-      <h2>All decks</h2>
+      <h2>The full results</h2>
       <p class="note">The dot is the field-adjusted win rate and the line is its likely range. Select a column heading to sort.</p>
       <div class="scroll" id="table"></div>
     </section>
   </div>
   <div id="page-off-meta" hidden>
     <div class="intro">
-      <div><h2>Decks for the fun of it</h2>
+      <div><h2>Strange decks <mark>spotted in the wild</mark></h2>
       <p class="note">Decks people really brought to tournaments, built around Pokémon and trainers hardly anyone else plays. Winning isn't the point. <span id="off-count"></span></p></div>
       <label>Sort by <select id="off-sort"><option value="odd">Most unusual</option><option value="wins">Best results</option><option value="played">Most played</option></select></label>
     </div>
@@ -58,7 +61,7 @@
   </div>
   <div id="page-community" hidden>
     <div class="intro">
-      <div><h2>Community decks</h2><p class="note">Decks shared by visitors.</p></div>
+      <div><h2>Our readers <mark>confess their decks</mark></h2><p class="note">Community decks, shared by visitors.</p></div>
       <a class="primary" href="#build">Build a deck</a>
     </div>
     <p id="paused" hidden>New decks are paused right now. You can still build one, and it stays in this browser until sharing is back.</p>

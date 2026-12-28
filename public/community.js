@@ -29,7 +29,8 @@ export async function renderCommunity() {
 }
 
 function post(p) {
-  const mine = saved.get('deck-keys', {})[p.id];
+  // Only decides whether the button shows. The server checks the real sign-in on every delete.
+  const admin = saved.get('admin-until', 0) > Date.now();
   const art = (c) => h('span', { class: 'copy' }, cardArt(c[0], c[1], c[2]), c[5] > 1 && h('b', {}, `×${c[5]}`));
   const ordered = [...p.cards].sort((a, b) => cover(b) - cover(a));
   const hand = h('div', { class: 'hand' }, ordered.slice(0, 5).map(art));
@@ -46,15 +47,15 @@ function post(p) {
         saved.set('draft', { title: '', message: '', author: draft?.author || '', energy: p.energy, picked: true, cards: p.cards });
         location.hash = 'build';
       } }, 'Edit a copy'),
-      mine && h('button', { onclick: async () => {
+      admin && h('button', { onclick: async () => {
         if (!confirm(`Delete "${p.title}"? This can't be undone.`)) return;
         try {
-          await getJson('/api/community/' + p.id, { method: 'DELETE', headers: { 'x-delete-key': mine } });
-          const keys = saved.get('deck-keys', {});
-          delete keys[p.id];
-          saved.set('deck-keys', keys);
-          renderCommunity();
-        } catch (e) { alert(`Couldn't delete the deck: ${e.message}.`); }
+          await getJson('/api/admin/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: [p.id] }) });
+        } catch (e) {
+          if (e.message === 'Sign in first') saved.set('admin-until', 0);
+          alert(`Couldn't delete the deck: ${e.message}.`);
+        }
+        renderCommunity();
       } }, 'Delete')));
   return el;
 }

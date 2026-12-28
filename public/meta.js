@@ -1,24 +1,39 @@
 import { rate, TIERS } from './stats.js';
-import { $, h, s, icons, pct, num, tipped, hideTip, state } from './dom.js';
+import { $, h, s, icons, iconUrl, pct, num, tipped, hideTip, state } from './dom.js';
 import { openDeck } from './deck.js';
+import { leadStory, sideStories } from './news.js';
 
 let sort = { key: 'score', dir: -1 }, showAll = false;
 
 export function renderMeta(reset) {
   if (reset) showAll = false;
-  tierList(); scatter(); matrix(); table();
+  front(); tierList(); scatter(); matrix(); table();
 }
 
-// ---------- tier list ----------
+// ---------- details on hover ----------
 const facts = (d) => `Proven win rate ${pct(d.score)}\nField-adjusted ${pct(d.adj)}\nAs played ${pct(d.raw)} over ${num(d.games)} matches\n${pct(d.share)} of decks`;
+
+// ---------- front page ----------
+const art = (d) => h('div', { class: 'photo', 'aria-hidden': 'true' }, icons(d));
+function front() {
+  const lead = leadStory(state.shown), d = lead.deck;
+  $('front').replaceChildren(
+    h('div', { class: 'lead' },
+      h('div', {}, h('h2', {}, lead.title, ' ', h('mark', {}, lead.mark)), h('p', {}, lead.text), h('button', { class: 'primary', onclick: () => openDeck(d) }, 'See the deck')),
+      h('div', { class: 'scoop' }, art(d), h('div', {}, h('b', {}, pct(d.score)), h('span', {}, `proven win rate over ${num(d.games)} matches`)))),
+    h('div', { class: 'stories' }, sideStories(state.shown, state.decks, state.meta.dayTotals).map((story) =>
+      h('button', { class: 'story', onclick: () => openDeck(story.deck) }, icons(story.deck), h('strong', {}, story.title), h('span', {}, story.text)))));
+}
+
+const NICK = { S: 'The untouchables', A: 'Holding their own', B: 'On the bubble', C: 'In trouble', D: 'Back to the lab' };
 function tierList() {
-  const chips = (list) => list.map((d) => h('button', { class: 'chip', onclick: () => openDeck(d), ...tipped(d.name, facts(d)) }, icons(d), h('div', {}, d.name, h('br'), h('span', {}, pct(d.score)))));
+  const rows = (list) => list.map((d) => h('button', { class: 'row', onclick: () => openDeck(d), ...tipped(d.name, facts(d)) }, icons(d), h('span', {}, d.name), h('b', {}, pct(d.score))));
   $('tiers').replaceChildren(...TIERS.map(([tier, , meaning]) => {
     const all = state.shown.filter((d) => d.tier === tier);
     if (!all.length) return '';
-    const box = h('div', { class: 'chips' }, chips(all.slice(0, 8)));
-    if (all.length > 8) box.append(h('button', { class: 'chip more', onclick: (e) => e.target.replaceWith(...chips(all.slice(8))) }, `Show ${all.length - 8} more`));
-    return h('div', { class: 'tier' }, h('div', {}, h('strong', {}, tier), meaning), box);
+    const box = h('div', { class: 'tier' }, h('h3', {}, `${tier}: ${NICK[tier]}`), h('p', {}, meaning), rows(all.slice(0, 6)));
+    if (all.length > 6) box.append(h('button', { class: 'more', onclick: (e) => e.target.replaceWith(...rows(all.slice(6))) }, `Show ${all.length - 6} more`));
+    return box;
   }));
 }
 
@@ -43,13 +58,20 @@ function scatter() {
     s('line', { class: 'ref', x1: L, x2: W - R, y1: y(0.5), y2: y(0.5) }),
     s('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle' }, 'Share of all decks played (log scale)'),
   );
-  // Name the best and the most played decks, wherever a label fits.
-  const boxes = shown.map((d) => [x(d.share) - 7, y(d.adj) - 7, x(d.share) + 7, y(d.adj) + 7]);
-  const wanted = new Set([...shown.slice(0, 10), ...[...shown].sort((a, b) => b.share - a.share).slice(0, 8)]);
+  // The best and the most played decks get their Pokémon as the marker, and a name wherever it fits.
+  const few = W < 600, R0 = few ? 13 : 16;
+  const at = (d) => [x(d.share), y(d.adj)];
+  const wanted = new Set([...shown.slice(0, few ? 6 : 10), ...[...shown].sort((a, b) => b.share - a.share).slice(0, few ? 5 : 9)]);
+  const faces = [];
+  for (const d of wanted) {
+    const [cx, cy] = at(d);
+    if (d.icons[0] && !faces.some((o) => Math.hypot(at(o)[0] - cx, at(o)[1] - cy) < R0 * 1.7)) faces.push(d);
+  }
+  const boxes = shown.map((d) => { const r = faces.includes(d) ? R0 : 6, [cx, cy] = at(d); return [cx - r, cy - r, cx + r, cy + r]; });
   const labels = [];
   for (const d of wanted) {
-    const w = d.name.length * 6.6, cx = x(d.share), cy = y(d.adj);
-    for (const [lx, ly] of [[cx + 10, cy + 4], [cx - 10 - w, cy + 4], [cx - w / 2, cy - 11], [cx - w / 2, cy + 20]]) {
+    const w = d.name.length * 7.3, [cx, cy] = at(d), r = (faces.includes(d) ? R0 : 6) + 4;
+    for (const [lx, ly] of [[cx + r, cy + 4], [cx - r - w, cy + 4], [cx - w / 2, cy - r - 2], [cx - w / 2, cy + r + 11]]) {
       const box = [lx, ly - 11, lx + w, ly + 3];
       if (box[0] < L || box[2] > W || box[1] < 0 || boxes.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) continue;
       boxes.push(box);
@@ -57,9 +79,12 @@ function scatter() {
       break;
     }
   }
-  for (const d of [...shown].sort((a, b) => a.games - b.games)) {
-    root.append(s('g', { class: 'pt', tabindex: 0, role: 'button', 'aria-label': `${d.name}, ${pct(d.adj)} win rate, ${pct(d.share)} share`, onclick: () => openDeck(d), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDeck(d); } }, ...tipped(d.name, facts(d)) },
-      s('circle', { class: 'dot', cx: x(d.share), cy: y(d.adj), r: 6 }), s('circle', { class: 'hit', cx: x(d.share), cy: y(d.adj), r: 12 })));
+  for (const d of [...shown].sort((a, b) => faces.includes(a) - faces.includes(b) || a.games - b.games)) {
+    const [cx, cy] = at(d), face = faces.includes(d), r = face ? R0 : 5;
+    root.append(s('g', { class: `pt${d.tier === 'S' ? ' top' : ''}${face ? ' face' : ''}`, tabindex: 0, role: 'button', 'aria-label': `${d.name}, ${pct(d.adj)} win rate, ${pct(d.share)} share`, onclick: () => openDeck(d), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDeck(d); } }, ...tipped(d.name, facts(d)) },
+      s('circle', { class: 'dot', cx, cy, r }),
+      face && s('image', { href: iconUrl(d.icons[0]), x: cx - r + 1, y: cy - r + 1, width: r * 2 - 2, height: r * 2 - 2, onerror: (e) => e.target.remove() }),
+      s('circle', { class: 'hit', cx, cy, r: Math.max(12, r) })));
   }
   root.append(s('g', { 'pointer-events': 'none' }, labels));
   $('scatter').replaceChildren(root);

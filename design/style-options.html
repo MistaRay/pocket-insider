@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Insider style options</title>
+<link rel="icon" href="../public/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Fredoka:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;padding-bottom:88px}h1,h2,h3,p{margin:0}button,a{font:inherit;color:inherit}a{text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}.style{min-height:100vh;display:none}.style.on{display:block}
+.gem{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--t);flex:none}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px 12px;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+#pick{position:fixed;z-index:9;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#111;border-radius:14px;box-shadow:0 6px 24px #0006;font:600 14px system-ui;color:#fff}
+#pick button{border:0;background:none;padding:10px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}#pick button[aria-pressed=true]{background:#fff;color:#111}#pick button:focus-visible{outline:2px solid #ffcf3f}
+
+/* 1 Denim */
+#denim{--d:#2b3f86;--stitch:#f0b43c;color:#f4f1e6;font:400 16px/1.5 "Bricolage Grotesque",sans-serif;background:repeating-linear-gradient(115deg,#ffffff0a 0 1px,#0000 1px 4px),#1c2a5e}
+#denim header{padding:28px 0 0}#denim .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}#denim h1{font-weight:800;font-size:34px;letter-spacing:-.02em;line-height:1}
+#denim nav{margin-left:auto;display:flex;gap:6px}#denim nav a{padding:8px 16px;border-radius:8px}#denim nav a:first-child{background:#a4562a;outline:2px dashed #f7c98f;outline-offset:-5px;font-weight:600}
+#denim h2{font-size:26px;font-weight:800;margin:48px 0 6px}#denim .sub{color:#c3cdf0;max-width:60ch}
+.pockets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px;margin-top:28px}
+.pk .cards{display:flex;gap:8px;padding:0 20px;align-items:end;height:150px}
+.pk .c{flex:1 1 0;min-width:0;background:#faf7ee;color:#1c2246;border-radius:10px 10px 0 0;border-top:8px solid var(--t);padding:8px 9px;font-size:13px;line-height:1.2;font-weight:600;transition:transform .18s;overflow:hidden}
+.pk .c:hover{transform:translateY(-10px)}.pk .c b{display:block;font-size:20px;font-weight:800;margin-bottom:4px}
+.pk .p{position:relative;background:repeating-linear-gradient(115deg,#ffffff10 0 1px,#0000 1px 4px),var(--d);border-radius:10px 10px 44px 44px;padding:22px 26px 26px;display:flex;align-items:center;gap:16px;box-shadow:0 -6px 14px #0b123366}
+.pk .p:before{content:"";position:absolute;inset:8px;border:2px dashed var(--stitch);border-radius:6px 6px 36px 36px;pointer-events:none}
+.pk .patch{background:#a4562a;color:#fff3e2;font-weight:800;font-size:28px;width:52px;height:52px;display:grid;place-items:center;border-radius:8px;flex:none}.pk .p span{color:#d5dcf7}
+#denim .panel{background:#16214c;border-radius:14px;padding:8px 14px;margin-top:20px}#denim td,#denim th{border-bottom:1px dashed #4b5ea6}#denim tr:last-child td{border:0}#denim th{color:#b5c1ec;font-weight:400;font-size:14px}#denim td:nth-child(2){color:#ffd06b;font-weight:800}
+#denim .share{margin-top:48px;background:#a4562a;border-radius:14px;padding:26px 30px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;outline:2px dashed #f7c98f;outline-offset:-9px}#denim .share h2{margin:0}#denim .share a{margin-left:auto;background:#fff3e2;color:#6b3110;font-weight:600;padding:10px 20px;border-radius:8px}
+
+/* 2 Tabloid */
+#tabloid{background:#f1f2f0;color:#141414;font:400 17px/1.5 Newsreader,serif}
+#tabloid .mast{background:#d9121f;color:#fff}#tabloid .mast .wrap{display:flex;align-items:end;gap:18px;padding-top:18px;padding-bottom:12px;flex-wrap:wrap}#tabloid h1{font:400 clamp(44px,8vw,92px)/.95 Anton,sans-serif;text-transform:uppercase}
+#tabloid .mast p{margin-left:auto;text-align:right;font-size:15px;line-height:1.3}#tabloid nav{border-bottom:4px solid #141414}#tabloid nav .wrap{display:flex;gap:26px;font:400 19px Anton,sans-serif;padding-top:10px;padding-bottom:10px}#tabloid nav a:first-child{color:#d9121f}
+.lead{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;padding:28px 0;border-bottom:1px solid #141414}.lead h2{font:400 clamp(40px,6.6vw,80px)/1.3 Anton,sans-serif}.lead mark{display:inline-block;background:#ffe11a;line-height:1.2;padding:0 .1em;margin-top:.12em}
+.lead .big{background:#141414;color:#fff;padding:22px;align-self:start}.lead .big b{font:400 84px/1 Anton,sans-serif;color:#ffe11a;display:block}.lead p{margin-top:16px;max-width:56ch}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px}.cols section{padding:0 18px;border-left:1px solid #bbb}.cols section:first-child{padding-left:0;border:0}.cols h3{font:400 24px/1.1 Anton,sans-serif;padding-bottom:10px;border-bottom:3px solid #141414}
+.cols li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ccc;line-height:1.25}.cols ul{list-style:none;margin:0;padding:0}.cols b{font-weight:600;font-variant-numeric:tabular-nums}
+#tabloid .tab{margin-top:44px}#tabloid .tab h2,#tabloid .letters h2{font:400 34px Anton,sans-serif}#tabloid th{font-weight:400;border-bottom:3px solid #141414}#tabloid td{border-bottom:1px solid #ccc}#tabloid td:nth-child(2){font-weight:600}
+.letters{margin:44px 0;background:#ffe11a;padding:24px 28px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}.letters a{margin-left:auto;background:#141414;color:#fff;font:400 20px Anton,sans-serif;padding:10px 22px}
+
+/* 3 Broadcast */
+#cast{background:#0a0d0c;color:#eef3f0;font:400 16px/1.45 Barlow,sans-serif}
+#cast h1,#cast h2,#cast h3,#cast .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1}
+#cast .bar{display:flex;align-items:stretch;background:#141a18;flex-wrap:wrap}#cast h1{font-size:30px;padding:16px 40px 16px 24px;background:#c6ff3d;color:#0a0d0c;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%)}
+#cast nav{display:flex;font:600 20px "Barlow Condensed",sans-serif;padding-left:10px}#cast nav a{padding:18px 16px;color:#a9b5af}#cast nav a:first-child{color:#fff;box-shadow:inset 0 -4px #c6ff3d}
+.first{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:32px;align-items:center;margin-top:28px;padding:34px 36px;background:linear-gradient(100deg,var(--t),color-mix(in srgb,var(--t) 25%,#0a0d0c));clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+.first .n{font-size:150px;line-height:.75}.first h2{font-size:clamp(36px,5.4vw,64px)}.first .w{font-size:72px;text-align:right}.first small{display:block;font:500 16px Barlow,sans-serif}
+.rows{margin-top:10px;display:grid;gap:5px}.rw{display:grid;grid-template-columns:52px 46px minmax(0,300px) minmax(60px,1fr) 78px 64px;align-items:center;background:#141a18;height:50px}.rw .n{font-size:28px;text-align:center}.rw .tier{font:800 22px "Barlow Condensed",sans-serif;height:100%;display:grid;place-items:center;background:var(--t);color:#fff}
+.rw .nm{font:600 21px/1.35 "Barlow Condensed",sans-serif;padding-left:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .m{height:10px;background:#26302c;position:relative}.rw .m i{position:absolute;inset:0 auto 0 0;background:var(--t);filter:brightness(1.25)}.rw .w{font-size:28px;text-align:right}.rw .s{text-align:right;color:#a9b5af;padding-right:14px;font-size:14px}
+#cast .cap{display:flex;gap:6px 24px;color:#a9b5af;margin-top:14px;font-size:15px;flex-wrap:wrap}
+#cast .cta{margin:40px 0;border-left:8px solid #c6ff3d;background:#141a18;padding:22px 26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}#cast .cta h2{font-size:32px}#cast .cta a{margin-left:auto;background:#c6ff3d;color:#0a0d0c;font:800 20px "Barlow Condensed",sans-serif;padding:12px 24px}
+
+/* 4 Binder */
+#binder{background:#ffd84d;color:#23204a;font:400 16px/1.45 Fredoka,sans-serif}
+#binder header{display:flex;align-items:center;gap:14px;padding:22px 0 16px;flex-wrap:wrap}#binder h1{font-size:32px;font-weight:700;line-height:1}
+.dividers{display:flex;gap:6px;padding-left:28px}.dividers a{padding:10px 22px 14px;border-radius:14px 14px 0 0;font-weight:600;font-size:18px;background:#ff8f6b}.dividers a:nth-child(2){background:#7fd6c2}.dividers a:nth-child(3){background:#b7a4ff}.dividers a:first-child{background:#fff}
+.page{background:#fff;border-radius:22px;padding:28px 32px 36px 64px;position:relative}.page:before{content:"";position:absolute;left:20px;top:40px;bottom:40px;width:20px;background:radial-gradient(circle at 10px 10px,#ffd84d 9px,#0000 9.5px) 0 0/20px 33.3%}
+.page h2{font-size:26px;font-weight:700}.tierrow{margin-top:26px}.tierrow h3{font-size:20px;font-weight:600;display:flex;gap:10px;align-items:center;margin-bottom:12px}.tierrow h3 b{background:#23204a;color:#fff;border-radius:10px;width:36px;height:36px;display:grid;place-items:center}
+.sleeves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.sl{border-radius:16px;padding:7px;background:var(--t);transition:transform .18s}.sl:hover{transform:rotate(-1.5deg) translateY(-4px)}
+.sl div{background:#fff;border-radius:11px;padding:12px;min-height:128px;display:flex;flex-direction:column}.sl b{font-size:28px;font-weight:700;line-height:1}.sl strong{font-weight:600;line-height:1.2;margin-top:8px}.sl small{margin-top:auto;padding-top:8px;color:#5d5a80;font-size:14px}
+#binder .add{margin:22px 0 0;background:#23204a;color:#fff;border-radius:22px;padding:24px 32px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}#binder .add h2{font-size:26px;font-weight:700}#binder .add a{margin-left:auto;background:#ffd84d;color:#23204a;font-weight:600;padding:12px 24px;border-radius:999px}
+
+@media(max-width:760px){.wrap{padding:0 16px}.pockets,.lead{grid-template-columns:minmax(0,1fr)}#denim nav,#tabloid .mast p{margin-left:0;text-align:left}.cols{grid-template-columns:minmax(0,1fr);gap:26px}.cols section{padding:0;border:0}
+.first{grid-template-columns:auto minmax(0,1fr);gap:16px;padding:24px 20px 34px}.first .n{font-size:90px}.first .w{grid-column:1/-1;text-align:left;font-size:54px}.rw{grid-template-columns:34px 34px minmax(0,1fr) 74px}.rw .m,.rw .s{display:none}.rw .w{padding-right:12px}.rw .nm{font-size:18px}
+.sleeves{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:22px 16px 26px}.page:before{display:none}.dividers{padding-left:10px}.dividers a{padding:10px 14px 12px;font-size:16px}.pk .cards{padding:0 10px;gap:5px}.pk .c{font-size:11px;padding:6px}.pk .c b{font-size:16px}
+#denim .share a,.letters a,#cast .cta a,#binder .add a{margin-left:0}#pick{left:8px;right:8px;transform:none;justify-content:space-between}#pick button{padding:10px 8px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="denim" class="style"></main><main id="tabloid" class="style"></main><main id="cast" class="style"></main><main id="binder" class="style"></main>
+<div id="pick" role="group" aria-label="Style"></div>
+<script>
+// name, tier, proven %, as played %, share %, matches, energy types
+const D=[["Hoopa ex Mega Sableye ex","S",56,58.9,1.8,423,"DD"],["Entei ex Charizard","S",53.6,55.8,4.9,1122,"RR"],["Hydreigon Mega Absol ex","S",53.5,55,7.2,1490,"DD"],["Hoopa ex Mega Absol ex","S",53.1,56.9,1.6,325,"DD"],["Mega Mewtwo X ex Mega Diancie ex","A",51.6,53.5,4.9,1076,"PF"],["Lugia ex","A",51.4,58.8,.5,131,"C"],["Mega Sharpedo ex Chien-Pao ex","A",51.1,55.4,.6,158,"WW"],["Milotic ex Suicune ex","A",50.9,59.1,.3,99,"WW"],["Mega Altaria ex Espeon","B",48.8,53.3,2.1,474,"PP"],["Dedenne ex Indeedee ex","B",48.8,53.2,2.7,540,"LP"],["Mega Diancie ex Carbink","B",48.3,51.4,2.7,552,"PP"],["Hydreigon Mega Sableye ex","B",47.8,52,1,230,"DD"],["Mega Mewtwo X ex Mantyke","C",46.8,52.8,.9,200,"PF"],["Zoroark ex Mega Absol ex","C",46.8,51.3,.8,199,"DD"],["Magnezone Miraidon ex","C",46.8,50.7,2.1,415,"LL"]];
+const T={D:'#3f5873',R:'#e2502d',P:'#a251b5',F:'#c06a35',W:'#2f8fd0',L:'#d99a00',C:'#87909a'};
+const t=d=>`style="--t:${T[d[6][0]]}"`,gems=d=>[...d[6]].map(c=>`<i class="gem" style="--t:${T[c]}"></i>`).join(' ');
+const tier=x=>D.filter(d=>d[1]===x),f=n=>n.toFixed(1)+'%';
+const NAV='<a href="#">Meta</a><a href="#">Off-meta</a><a href="#">Community</a>',LOGO='<img src="../public/icon.svg" alt="" width="52" height="52">';
+const table=`<div class="scroll"><table><thead><tr><th>Deck</th><th>Proven win rate</th><th>As played</th><th>Share</th><th>Matches</th></tr></thead><tbody>${D.slice(0,8).map(d=>`<tr><td>${gems(d)}&nbsp; ${d[0]}</td><td>${f(d[2])}</td><td>${f(d[3])}</td><td>${f(d[4])}</td><td>${d[5].toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table></div>`;
+const SAY={S:'Beats the field',A:'At least even',B:'Close to even',C:'Likely below even'};
+denim.innerHTML=`<div class="wrap"><header><div class="top">${LOGO}<h1>Pocket Insider</h1><nav>${NAV}</nav></div></header>
+<h2>What's in everyone's pocket</h2><p class="sub">The best decks from 43 tournaments in Legend of the Silver Ocean. The number is each deck's proven win rate.</p>
+<div class="pockets">${[...'SABC'].map(x=>`<div class="pk"><div class="cards">${tier(x).map((d,i)=>`<div class="c" style="--t:${T[d[6][0]]};height:${138-i*9}px"><b>${f(d[2])}</b>${d[0]}</div>`).join('')}</div><div class="p"><div class="patch">${x}</div><span>${SAY[x]}</span></div></div>`).join('')}</div>
+<h2>All decks</h2><div class="panel">${table}</div><div class="share"><div><h2>Got a deck of your own?</h2><p>Build it card by card and share it with everyone.</p></div><a href="#">Build a deck</a></div></div>`;
+tabloid.innerHTML=`<div class="mast"><div class="wrap"><h1>Pocket Insider</h1><p>Legend of the Silver Ocean<br>43 tournaments, 10,598 matches</p></div></div><nav><div class="wrap">${NAV}</div></nav>
+<div class="wrap"><div class="lead"><div><h2>Hoopa and Sableye <mark>can't stop winning</mark></h2><p>Fewer than 2 in 100 players bring it, yet no deck has a better record this set. Entei ex Charizard sits second, with nearly three times as many matches played.</p></div><div class="big"><b>56.0%</b>proven win rate over 423 matches, the best in the game right now</div></div>
+<div class="cols">${[['S','The untouchables'],['A','Holding their own'],['B','On the bubble'],['C','In trouble']].map(([x,n])=>`<section><h3>${x}: ${n}</h3><ul>${tier(x).map(d=>`<li><span>${d[0]}</span><b>${f(d[2])}</b></li>`).join('')}</ul></section>`).join('')}</div>
+<div class="tab"><h2>The full results</h2>${table}</div><div class="letters"><div><h2>Got a tip? Send us your deck</h2><p>Build it card by card and we'll run it on the community page.</p></div><a href="#">Build a deck</a></div></div>`;
+const top1=D[0];
+cast.innerHTML=`<div class="bar"><h1>Pocket Insider</h1><nav>${NAV}</nav></div><div class="wrap"><div class="first" ${t(top1)}><div class="n">1</div><div><h2>${top1[0]}</h2><small>S tier, ${top1[5]} matches, ${f(top1[4])} of decks</small></div><div class="n w">${f(top1[2])}<small>proven win rate</small></div></div>
+<div class="rows">${D.slice(1).map((d,i)=>`<div class="rw" ${t(d)}><span class="n">${i+2}</span><span class="tier">${d[1]}</span><span class="nm">${d[0]}</span><span class="m"><i style="width:${(d[2]-40)/16*100}%"></i></span><span class="n w">${f(d[2])}</span><span class="s">${f(d[4])}</span></div>`).join('')}</div>
+<div class="cap"><span>Bars start at a 40% win rate</span><span>Last column is share of decks played</span></div><div class="cta"><div><h2>Enter your own deck</h2><p>Build it card by card and share it with everyone.</p></div><a href="#">Build a deck</a></div></div>`;
+binder.innerHTML=`<div class="wrap"><header>${LOGO}<h1>Pocket Insider</h1></header><nav class="dividers">${NAV}</nav><div class="page"><h2>The decks worth collecting</h2><p>Legend of the Silver Ocean, 43 tournaments. Border color shows the deck's main energy.</p>
+${[...'SABC'].map(x=>`<div class="tierrow"><h3><b>${x}</b>${SAY[x]}</h3><div class="sleeves">${tier(x).map(d=>`<div class="sl" ${t(d)}><div><b>${f(d[2])}</b><strong>${d[0]}</strong><small>${gems(d)} ${d[5].toLocaleString('en-US')} matches</small></div></div>`).join('')}</div></div>`).join('')}</div>
+<div class="add"><div><h2>Add a page of your own</h2><p>Build a deck card by card and share it with everyone.</p></div><a href="#">Build a deck</a></div></div>`;
+const S=[['denim','1 Denim'],['tabloid','2 Tabloid'],['cast','3 Broadcast'],['binder','4 Binder']];
+function show(id){for(const[x]of S)document.getElementById(x).classList.toggle('on',x===id);pick.innerHTML='';for(const[x,n]of S){const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',x===id);b.onclick=()=>{show(x);scrollTo(0,0)};pick.append(b)}}
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});
+show(S.some(([x])=>x===location.hash.slice(1))?location.hash.slice(1):'denim');
+</script></body></html>
