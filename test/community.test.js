@@ -6,6 +6,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { Community } from '../lib/community.js';
 import { FilePosts, RedisPosts } from '../lib/posts.js';
+import { Admin } from '../lib/admin.js';
 import { createApi } from '../lib/routes.js';
 import { parseCards } from '../lib/cards.js';
 import { compact } from '../lib/compact.js';
@@ -19,7 +20,7 @@ const temp = (t) => {
 };
 const catalogue = [['A1', '1', 'Mew', '0', 'P'], ...Array.from({ length: 12 }, (_, i) => ['T1', String(i), `Item ${i}`, 'I', ''])];
 const legal = [['A1', '1', 2], ...Array.from({ length: 9 }, (_, i) => ['T1', String(i), 2])];
-const make = (t, admin) => new Community(new FilePosts(temp(t)), { read: () => catalogue }, admin);
+const make = (t) => new Community(new FilePosts(temp(t)), { read: () => catalogue });
 
 test('deck rules: 20 cards, 2 copies per name across prints, a Basic', () => {
   const c = (n, name, kind = 'I', set = 'X') => [set, name, name, kind, '', n];
@@ -30,8 +31,8 @@ test('deck rules: 20 cards, 2 copies per name across prints, a Basic', () => {
   assert.match(checkDeck([c(1, 'Mew', '0'), ...fill])[0], /Add 1 more card/);
 });
 
-test('sharing keeps the owner key secret and only the owner or admin can delete', async (t) => {
-  const c = make(t, 'boss');
+test('sharing keeps the owner key secret and only the owner can delete', async (t) => {
+  const c = make(t);
   const a = await c.create({ title: ' <b>Hi</b>\u202e ', message: 'one\n\n\n\ntwo', cards: legal, energy: 'PPX' }, 'ip');
   const b = await c.create({ title: 'Second', cards: legal }, 'ip');
   const { posts, total } = await c.list();
@@ -41,9 +42,9 @@ test('sharing keeps the owner key secret and only the owner or admin can delete'
   assert.equal(first.cards[0][2], 'Mew');
   assert.equal(await c.remove(a.id, b.key), false);
   assert.equal(await c.remove(a.id, undefined), false);
-  assert.equal(await c.remove('../../index', 'boss'), false);
+  assert.equal(await c.remove('../../index', b.key), false);
   assert.equal(await c.remove(a.id, a.key), true);
-  assert.equal(await c.remove(b.id, 'boss'), true);
+  assert.equal(await c.remove(b.id, b.key), true);
   assert.equal((await c.list()).total, 0);
 });
 
@@ -97,6 +98,7 @@ async function fakeRedis(t) {
     if (cmd === 'DEL') return +kv.delete(a[0]);
     if (cmd === 'INCR') { kv.set(a[0], (kv.get(a[0]) || 0) + 1); return kv.get(a[0]); }
     if (cmd === 'EXPIRE') return 1;
+    if (cmd === 'EXISTS') return +kv.has(a[0]);
     throw new Error(cmd);
   };
   const server = http.createServer(async (req, res) => {
@@ -112,7 +114,7 @@ async function fakeRedis(t) {
 
 test('community decks work the same in Redis', async (t) => {
   const { url, kv } = await fakeRedis(t);
-  const c = new Community(new RedisPosts(url, 'tok'), { read: () => catalogue }, 'boss');
+  const c = new Community(new RedisPosts(url, 'tok'), { read: () => catalogue });
   const made = [];
   for (let ip = 0; ip < 3; ip++) for (let i = 0; i < 5; i++) { made.push(await c.create({ title: `${ip}-${i}`, cards: legal }, '1.1.1.' + ip)); await new Promise((r) => setTimeout(r, 2)); }
   await assert.rejects(c.create({ title: 'x', cards: legal }, '1.1.1.0'), /an hour/);
@@ -145,4 +147,59 @@ test('hosted API: read-only files, no downloads, no cross-site posts', async (t)
   assert.equal((await fetch(base + '/api/community', { method: 'POST' })).status, 403);
   assert.equal((await fetch(base + '/api/community')).status, 503);
   assert.equal(fs.existsSync(path.join(dir, 'cache')), false);
+});
+
+for (const kind of ['files', 'Redis']) test(`admin with ${kind}: sign-in, deleting, pausing and limits`, async (t) => {
+  const redis = kind === 'Redis' && await fakeRedis(t);
+  const posts = redis ? new RedisPosts(redis.url, 'tok') : new FilePosts(temp(t));
+  const community = new Community(posts, { read: () => catalogue });
+  let who = 'owner';
+  const admin = new Admin('secret-word', posts, { secure: true });
+  const server = http.createServer(createApi({ sets: () => [], community, admin, visitor: () => who }));
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => { server.closeAllConnections?.(); server.close(); });
+  const base = `http://localhost:${server.address().port}`;
+  const call = (path, body, headers = {}) => fetch(base + path, body ? { method: 'POST', body: JSON.stringify(body), headers: { origin: base, ...headers } } : { headers });
+  const ids = [];
+  for (let i = 0; i < 3; i++) ids.push((await community.create({ title: 'd' + i, cards: legal }, 'v')).id);
+
+  // Nothing works without signing in, or with a made-up or expired cookie.
+  for (const cookie of ['', 'admin=9999999999999.forged', 'admin=1.x']) {
+    assert.equal((await call('/api/admin/decks', null, { cookie })).status, 401);
+    assert.equal((await call('/api/admin/delete', { ids }, { cookie })).status, 401);
+    assert.equal((await call('/api/admin/pause', { paused: true }, { cookie })).status, 401);
+  }
+  assert.equal((await community.list()).total, 3);
+  assert.equal((await fetch(base + '/api/community/' + ids[0], { method: 'DELETE', headers: { origin: base, 'x-delete-key': 'secret-word' } })).status, 403, 'the password is no delete key');
+
+  assert.equal((await call('/api/admin/sign-in', { password: 'nope' })).status, 401);
+  assert.equal((await call('/api/admin/sign-in', { password: 'secret-word' }, { origin: 'https://evil.example' })).status, 403);
+  const ok = await call('/api/admin/sign-in', { password: 'secret-word' });
+  const set = ok.headers.get('set-cookie');
+  assert.match(set, /HttpOnly; SameSite=Strict; Secure/);
+  assert.ok(!set.includes('secret-word'));
+  const cookie = set.split(';')[0], me = { cookie };
+
+  const list = await (await call('/api/admin/decks', null, me)).json();
+  assert.equal(list.total, 3);
+  assert.equal(list.posts[0].key, undefined);
+  assert.equal((await call('/api/admin/delete', { ids: ['../x'] }, me)).status, 400);
+  assert.equal((await call('/api/admin/delete', { ids: ids.slice(0, 2) }, me)).status, 200);
+  assert.deepEqual((await community.list()).posts.map((p) => p.id), [ids[2]]);
+
+  await call('/api/admin/pause', { paused: true }, me);
+  assert.equal((await community.list()).paused, true);
+  await assert.rejects(community.create({ title: 'x', cards: legal }, 'v'), /paused/);
+  await call('/api/admin/pause', { paused: false }, me);
+  await community.create({ title: 'x', cards: legal }, 'v');
+
+  // A new password ends old sessions.
+  assert.equal(new Admin('changed', posts).check({ headers: { cookie } }), false);
+
+  // Guessing is cut off, even with the right password, and only for that visitor.
+  who = 'guesser';
+  for (let i = 0; i < 10; i++) assert.equal((await call('/api/admin/sign-in', { password: 'g' + i })).status, 401);
+  assert.equal((await call('/api/admin/sign-in', { password: 'secret-word' })).status, 400);
+  who = 'owner';
+  assert.equal((await call('/api/admin/sign-in', { password: 'secret-word' })).status, 200);
 });

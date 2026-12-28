@@ -5,7 +5,10 @@
   "installCommand": "",
   "outputDirectory": "public",
   "functions": { "api/index.js": { "includeFiles": "data/**" } },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

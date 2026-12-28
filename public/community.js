@@ -14,8 +14,8 @@ const cover = (c) => ('012'.includes(c[3]) ? 10 + +c[3] + (/ ex$/.test(c[2]) ? 5
 export async function renderCommunity() {
   const box = $('posts');
   const add = async (before) => {
-    const { posts, more, total } = await getJson('/api/community' + (before ? `?before=${before}` : ''));
-    if (!before) box.replaceChildren();
+    const { posts, more, total, paused } = await getJson('/api/community' + (before ? `?before=${before}` : ''));
+    if (!before) { box.replaceChildren(); $('paused').hidden = !paused; }
     if (!total) return box.append(h('p', { class: 'blank' }, 'Nobody has shared a deck yet. Yours could be the first.'));
     box.append(...posts.map(post));
     if (more) {

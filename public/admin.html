@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Pocket Insider</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="/icon.svg" alt="" width="40" height="40"><div><h1>Admin</h1><p><a href="/#community">Back to the community page</a></p></div></div>
+    <button id="sign-out" hidden>Sign out</button>
+  </div>
+</header>
+<main class="admin">
+  <p id="notice" role="status"></p>
+  <form id="sign-in" hidden>
+    <section>
+      <label class="field">Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Sign in</button>
+    </section>
+  </form>
+  <div id="panel" hidden>
+    <section class="switch">
+      <div><h2 id="pause-title"></h2><p class="note" id="pause-note"></p></div>
+      <button id="pause"></button>
+    </section>
+    <section>
+      <div class="tools">
+        <h2 id="total"></h2>
+        <label class="check"><input type="checkbox" id="all"> Select all shown</label>
+        <button id="delete" disabled>Delete selected</button>
+      </div>
+      <div id="decks"></div>
+      <button id="more" class="wide" hidden>Show more</button>
+    </section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>
