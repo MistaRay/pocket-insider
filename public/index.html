@@ -61,12 +61,14 @@
   </div>
   <div id="page-community" hidden>
     <div class="intro">
-      <div><h2>Our readers <mark>confess their decks</mark></h2><p class="note">Community decks, shared by visitors.</p></div>
+      <div><h2>Our readers <mark>confess their decks</mark></h2><p class="note">Community decks, shared by visitors. Open one to see every card and join the discussion.</p></div>
+      <label>Sort by <select id="post-sort"><option value="new">Newest</option><option value="top">Most upvoted</option></select></label>
       <a class="primary" href="#build">Build a deck</a>
     </div>
     <p id="paused" hidden>New decks are paused right now. You can still build one, and it stays in this browser until sharing is back.</p>
     <div id="posts" class="cards"></div>
   </div>
+  <div id="page-post" hidden></div>
   <div id="page-build" hidden>
     <div class="builder">
       <section>
@@ -95,6 +97,10 @@
       </form>
     </div>
   </div>
+  <aside id="tip-off" hidden>
+    <div><h2>Got a tip? Send us your deck</h2><p>Build it card by card and we'll run it on the community page.</p></div>
+    <a class="primary" href="#build">Build a deck</a>
+  </aside>
   <p id="empty" hidden></p>
 </main>
 <footer>A fan site. Results and card images from <a href="https://play.limitlesstcg.com/tournaments/completed?game=POCKET" target="_blank" rel="noopener">Limitless</a>. Not affiliated with Limitless, Nintendo or The Pokémon Company.</footer>

@@ -6,14 +6,15 @@ let sets = [], request = 0, lastStatus = null, seen = null, timer, lastLoad = 0;
 state.query = () => new URLSearchParams({ set: $('set').value, days: $('days').value, min: $('min').value });
 
 // ---------- pages ----------
-const PAGES = { meta: 'Meta', 'off-meta': 'Off-meta', community: 'Community', build: 'Build a deck' };
-const page = () => (location.hash.slice(1) in PAGES ? location.hash.slice(1) : 'meta');
+const PAGES = { meta: 'Meta', 'off-meta': 'Off-meta', community: 'Community', build: 'Build a deck', post: 'Community deck' };
+const postId = () => /^#post\/([a-z0-9]{17})$/.exec(location.hash)?.[1];
+const page = () => { const name = location.hash.slice(1); return postId() ? 'post' : name !== 'post' && Object.hasOwn(PAGES, name) ? name : 'meta'; };
 const usesResults = () => page() === 'meta' || page() === 'off-meta';
 
 function message(text) {
   $('empty').hidden = !text;
   $('empty').textContent = text;
-  $('summary').hidden = !!text || !usesResults();
+  $('summary').hidden = $('tip-off').hidden = !!text || !usesResults() || !state.meta;
   for (const id in PAGES) $('page-' + id).hidden = id !== page() || !!text;
 }
 
@@ -21,7 +22,7 @@ async function show() {
   const here = page();
   document.title = here === 'meta' ? 'Pocket Insider' : `${PAGES[here]} · Pocket Insider`;
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === '#' + (here === 'build' ? 'community' : here)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.hash === '#' + (here === 'build' || here === 'post' ? 'community' : here)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('filters').hidden = $('sync').hidden = !usesResults();
   for (const el of document.querySelectorAll('.meta-only')) el.hidden = here !== 'meta';
@@ -29,6 +30,7 @@ async function show() {
   try {
     if (usesResults()) { if (state.meta) await render(); } // otherwise load() draws it
     else if (here === 'community') await (await import('./community.js')).renderCommunity();
+    else if (here === 'post') { const title = await (await import('./post.js')).renderPost(postId()); if (title) document.title = `${title} · Pocket Insider`; }
     else await (await import('./builder.js')).renderBuilder();
   } catch (e) {
     if (here === page()) message(`Couldn't open this page: ${e.message}.`);
