@@ -1,6 +1,7 @@
 import { rank } from './stats.js';
 import { $, h, num, day, getJson, state } from './dom.js';
 import { renderMeta } from './meta.js';
+import { countVisit } from './visits.js';
 
 let sets = [], request = 0, lastStatus = null, seen = null, timer, lastLoad = 0;
 state.query = () => new URLSearchParams({ set: $('set').value, days: $('days').value, min: $('min').value });
@@ -20,6 +21,7 @@ function message(text) {
 
 async function show() {
   const here = page();
+  if (here === 'post') countVisit('/community/' + postId(), '/community/[deck]'); else countVisit(here === 'meta' ? '/' : '/' + here);
   document.title = here === 'meta' ? 'Pocket Insider' : `${PAGES[here]} · Pocket Insider`;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + (here === 'build' || here === 'post' ? 'community' : here)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
