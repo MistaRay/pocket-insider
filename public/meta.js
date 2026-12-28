@@ -1,5 +1,5 @@
 import { rate, TIERS } from './stats.js';
-import { $, h, s, icons, pct, num, tipped, state } from './dom.js';
+import { $, h, s, icons, pct, num, tipped, hideTip, state } from './dom.js';
 import { openDeck } from './deck.js';
 
 let sort = { key: 'score', dir: -1 }, showAll = false;
@@ -96,6 +96,11 @@ function matrix() {
 const COLS = [
   ['name', 'Deck'], ['tier', 'Tier'], ['score', 'Proven win rate'], ['adj', 'Field-adjusted'], ['range', ''], ['raw', 'As played'], ['share', 'Share'], ['games', 'Matches'], ['count', 'Entries'],
 ];
+const HELP = {
+  score: 'The win rate we are 90% sure this deck beats. It starts from the field-adjusted rate and takes off more when there are few matches. Tiers use this number.',
+  adj: 'The win rate we would expect if this deck faced every other deck as often as people play it.\n\nThis evens out lucky and unlucky pairings: a deck that mostly met opponents it beats easily moves down, and one that kept meeting its worst matchups moves up. Matchups with few games are partly estimated.',
+  raw: 'Plain win rate from the matches played. A tie counts as half a win, and matches against the same deck are left out.',
+};
 function table() {
   const { shown } = state;
   const key = sort.key === 'tier' ? 'score' : sort.key;
@@ -108,7 +113,16 @@ function table() {
     s('circle', { class: 'dot', cx: x(d.adj), cy: 10, r: 5 }));
   $('table').replaceChildren(h('table', {},
     h('thead', {}, h('tr', {}, COLS.map(([k, label]) => h('th', { scope: 'col', class: k === 'name' && 'left', 'aria-sort': sort.key === k && (sort.dir < 0 ? 'descending' : 'ascending') },
-      label && h('button', { onclick: () => { sort = { key: k, dir: sort.key === k ? -sort.dir : k === 'name' ? 1 : -1 }; table(); } }, label, sort.key === k ? (sort.dir < 0 ? ' ↓' : ' ↑') : ''))))),
+      label && h('button', {
+        'data-key': k, class: HELP[k] && 'help', 'aria-description': HELP[k], ...(HELP[k] && tipped(label, HELP[k])),
+        onclick: () => {
+          sort = { key: k, dir: sort.key === k ? -sort.dir : k === 'name' ? 1 : -1 };
+          hideTip();
+          table();
+          // The header was rebuilt. Focusing it again also shows its explanation after a tap on a phone.
+          $('table').querySelector(`[data-key="${k}"]`).focus({ preventScroll: true });
+        },
+      }, label, sort.key === k ? (sort.dir < 0 ? ' ↓' : ' ↑') : ''))))),
     h('tbody', {}, (showAll ? rows : rows.slice(0, 20)).map((d) => h('tr', {},
       h('td', { class: 'left' }, h('button', { class: 'name-cell', onclick: () => openDeck(d) }, icons(d), d.name)),
       h('td', {}, d.tier), h('td', {}, h('b', {}, pct(d.score))), h('td', {}, pct(d.adj)),

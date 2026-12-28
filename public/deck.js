@@ -1,6 +1,6 @@
 // The panel with everything about one deck.
 import { rank, trend, cardImpact, rate } from './stats.js';
-import { $, h, s, icons, pct, num, day, tipped, hideTip, getJson, state } from './dom.js';
+import { $, h, s, icons, pct, num, day, tipped, hideTip, getJson, cardArt, state } from './dom.js';
 
 const dialog = $('deck');
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
@@ -68,6 +68,8 @@ function deckLists(data) {
   const out = [];
   if (total.lists) {
     const top = builds[0];
+    // Pokémon first, then Trainers, with the 2-ofs leading each group.
+    const list = [...top.cards].sort((a, b) => !!a[4] - !!b[4] || b[0] - a[0]);
     out.push(
       h('h3', {}, 'Card choices'),
       h('p', { class: 'note' }, `From ${num(total.lists)} decklists. "Effect" compares the win rate of lists with and without the card. Only differences larger than chance are shown; they can still reflect who plays the card.`),
@@ -79,11 +81,12 @@ function deckLists(data) {
         })))),
       h('h3', {}, 'Most played list'),
       h('p', { class: 'note' }, top.n > 1 ? `${top.n} entries used these exact cards: ${top.w} wins, ${top.l} losses, ${top.t} ties. ${num(data.uniqueBuilds)} different lists were played in total.` : `All ${num(data.uniqueBuilds)} lists are different, so this is one example.`),
-      h('ul', { class: 'list' }, top.cards.sort((a, b) => b[0] - a[0]).map((c) => h('li', {}, c))));
+      h('div', { class: 'hand deck-art' }, list.map(([n, name, set, number]) => h('span', { class: 'copy' }, cardArt(set, number, name), h('b', {}, `×${n}`)))),
+      h('ul', { class: 'list' }, list.map(([n, name]) => h('li', {}, `${n} ${name}`))));
   }
   if (finishes.length) {
-    out.push(h('h3', {}, 'Best finishes'), h('table', {}, h('tbody', {}, finishes.map((f) => h('tr', {}, h('td', { class: 'left place' }, `#${f.place} of ${f.players}`), h('td', { class: 'left' }, f.who),
-      h('td', { class: 'left' }, h('a', { href: `https://play.limitlesstcg.com/tournament/${encodeURIComponent(f.id)}/standings`, target: '_blank', rel: 'noopener' }, f.event)), h('td', {}, day(f.date)))))));
+    out.push(h('h3', {}, 'Best finishes'), h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, finishes.map((f) => h('tr', {}, h('td', { class: 'left place' }, `#${f.place} of ${f.players}`), h('td', { class: 'left' }, f.who),
+      h('td', { class: 'left' }, h('a', { href: `https://play.limitlesstcg.com/tournament/${encodeURIComponent(f.id)}/standings`, target: '_blank', rel: 'noopener' }, f.event)), h('td', {}, day(f.date))))))));
   }
   return out.length ? out : [h('p', { class: 'muted' }, 'No decklists were published for this deck.')];
 }

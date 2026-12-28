@@ -47,7 +47,9 @@ test('storage round trip, filters and deck report', (t) => {
   assert.equal(store.meta({ ...set, end: '2026-01-02' }).tournaments, 0);
   const d = store.deck(set, {}, [A.id]);
   assert.deepEqual([d.total.w, d.cards.length, d.finishes[0].who], [1, 3, 'P']);
-  assert.ok(d.builds[0].cards.includes('2 Hydreigon'));
+  const hydreigon = d.builds[0].cards.find((c) => c[1] === 'Hydreigon');
+  assert.equal(hydreigon[0], 2);
+  assert.ok(hydreigon[2] && hydreigon[3], 'has the set and number its picture needs');
 });
 
 test('set list and rate-limit header are parsed', () => {
